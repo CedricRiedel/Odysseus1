@@ -54,7 +54,7 @@
             cmake
             pkg-config
             git
-            nodejs_20
+            nodejs_22
             tmux
             openssh
             curl
@@ -176,7 +176,7 @@
               # Tools the app shells out to at runtime
               path = with pkgs; [
                 python312
-                nodejs_20  # npx for optional Browser MCP server
+                nodejs_22  # npx for optional Browser MCP server
                 tmux        # Cookbook background downloads/serves
                 openssh     # Cookbook remote server probes
                 curl
