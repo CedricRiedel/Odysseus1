@@ -204,6 +204,64 @@ def _detect_amd():
         return None
 
 
+def _detect_intel():
+    """Detect Intel Arc / Xe GPUs via sysfs (vendor 0x8086)."""
+    def _read(path):
+        if _remote_host:
+            val = _run(["cat", path])
+            return val.strip() if val else None
+        try:
+            with open(path) as f:
+                return f.read().strip()
+        except Exception:
+            return None
+
+    def _list_drm_cards():
+        if _remote_host:
+            out = _run(["ls", "/sys/class/drm"])
+            if not out:
+                return []
+            return [e for e in out.split() if e.startswith("card") and "-" not in e]
+        try:
+            return [e for e in os.listdir("/sys/class/drm") if e.startswith("card") and "-" not in e]
+        except Exception:
+            return []
+
+    try:
+        cards = []
+        for _cidx, entry in enumerate(_list_drm_cards()):
+            base = f"/sys/class/drm/{entry}/device"
+            vendor = _read(f"{base}/vendor")
+            if vendor != "0x8086":
+                continue
+            vram_raw = _read(f"{base}/mem_info_vram_total")
+            gtt_raw = _read(f"{base}/mem_info_gtt_total")
+            vram_val = int(vram_raw) if vram_raw and vram_raw.isdigit() else 0
+            gtt_val = int(gtt_raw) if gtt_raw and gtt_raw.isdigit() else 0
+            vram_bytes = vram_val if vram_val > 0 else gtt_val
+            if vram_bytes <= 0:
+                continue
+            name = _read(f"{base}/product_name") or f"Intel GPU ({entry})"
+            cards.append({"index": _cidx, "name": name, "vram_gb": vram_bytes / (1024**3)})
+
+        if not cards:
+            return None
+        total_vram = sum(c["vram_gb"] for c in cards)
+        groups = _group_gpus(cards)
+        return {
+            "gpu_name": cards[0]["name"],
+            "gpu_vram_gb": round(total_vram, 1),
+            "gpu_count": len(cards),
+            "gpus": cards,
+            "gpu_groups": groups,
+            "homogeneous": len(groups) <= 1,
+            "backend": "sycl",
+            "unified_memory": False,
+        }
+    except Exception:
+        return None
+
+
 def _read_file(path):
     """Read a file, locally or via SSH."""
     if _remote_host:
@@ -411,7 +469,7 @@ def detect_system(host="", ssh_port="", platform="", fresh=False):
     cpu_cores = _get_cpu_count()
     cpu_name = _get_cpu_name()
 
-    gpu_info = _detect_nvidia() or _detect_amd()
+    gpu_info = _detect_nvidia() or _detect_amd() or _detect_intel()
 
     if gpu_info:
         result = {
