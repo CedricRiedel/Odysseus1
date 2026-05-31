@@ -108,19 +108,32 @@ python setup.py            # creates data dirs and prints an initial admin passw
 uvicorn app:app --host 0.0.0.0 --port 7000
 ```
 
-### Option 3: Manual install — Windows (PowerShell)
+### Option 3: Automated install — Windows
+Odysseus includes a seamless installation script for Windows that automatically sets up the Python environment, installs dependencies, downloads NSSM, and registers Odysseus as a background Windows Service.
+
+**Quick Install:**
+1. Clone the repository: `git clone <your-odysseus-repo-url>`
+2. Open the `odysseus` folder in File Explorer.
+3. Navigate to `scripts\windows\` and double-click the **`install-windows.bat`** file.
+
+*(You will receive a User Account Control prompt for Administrator privileges, which are required to register the background service).*
+
+Alternatively, you can run it from a PowerShell window:
 ```powershell
-git clone <your-odysseus-repo-url>
 cd odysseus
+powershell -ExecutionPolicy Bypass -File .\scripts\windows\install-service.ps1
+```
+
+The script will set up the environment, register the background service, and print your initial admin credentials. Once it completes, open `http://localhost:7000`, log in with the generated admin password, and configure everything else inside **Settings**.
+
+*To run manually without installing a background service:*
+```powershell
 python -m venv venv
 venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python setup.py
 uvicorn app:app --host 0.0.0.0 --port 7000
 ```
-
-Open `http://localhost:7000`, log in with the generated admin password,
-and configure everything else inside **Settings**.
 
 ## Security Notes
 Odysseus is a self-hosted workspace with powerful local tools: shell access, file uploads, model downloads, web research, email/calendar integrations, and API tokens. Treat it like an admin console.
