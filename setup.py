@@ -33,7 +33,6 @@ def create_dirs():
         os.makedirs(d, exist_ok=True)
         print(f"  [ok] {os.path.relpath(d, BASE_DIR)}/")
 
-
 def init_database():
     """Create all SQLAlchemy tables."""
     sys.path.insert(0, BASE_DIR)

@@ -1002,6 +1002,12 @@ if (!window._odyEscExpandGuard) {
       }
       return;
     }
+    const activeBulkCancel = document.querySelector('.memory-bulk-bar:not(.hidden) [id$="-cancel"], .session-bulk-bar:not(.hidden) [id$="-cancel"], .skills-bulk-bar:not(.hidden) [id$="-cancel"]');
+    if (activeBulkCancel && activeBulkCancel.offsetParent !== null) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      activeBulkCancel.click(); 
+      return;
+    }
     const galleryEditor = document.getElementById('gallery-editor-container');
     const galleryModal = galleryEditor?.closest('.modal');
     const galleryEditing = !!(
