@@ -34,6 +34,9 @@ services:
       chromadb:
         condition: service_started
     restart: unless-stopped
+    # GPU support is opt-in via the COMPOSE_FILE variable in .env.
+    # See .env.example -> "GPU support" and gpu.nvidia.yml
+    # / gpu.amd.yml for the available overlays.
 
   chromadb:
     image: chromadb/chroma:latest
