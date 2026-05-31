@@ -46,7 +46,7 @@ generated and printed on first boot).
 
 ### Option 1: Docker (recommended)
 ```bash
-git clone <your-odysseus-repo-url>
+git clone https://github.com/pewdiepie-archdaemon/odysseus
 cd odysseus
 cp .env.example .env       # optional, but recommended for explicit defaults
 docker compose up -d --build
@@ -81,6 +81,8 @@ MemoryVectorStore initialized
 The Cookbook model catalog check should print a non-zero count. If it prints
 `0`, rebuild the Odysseus image with `docker compose build --no-cache odysseus`.
 
+> **Running Ollama on the host machine?** Docker containers can't reach the host via `localhost`. Use `http://host.docker.internal:11434/v1` as the Ollama endpoint in Settings instead of `http://localhost:11434/v1`. On Linux you may also need to pass `extra_hosts: ["host.docker.internal:host-gateway"]` in your compose override if `host.docker.internal` doesn't resolve automatically.
+
 ### Option 2: Manual install — Linux / macOS
 **Requirements:** Python 3.11+. On Linux/Termux, Cookbook also requires `tmux`
 for background model downloads and serves.
@@ -99,7 +101,7 @@ sudo dnf install tmux
 
 Then install Odysseus:
 ```bash
-git clone <your-odysseus-repo-url>
+git clone https://github.com/pewdiepie-archdaemon/odysseus
 cd odysseus
 python3 -m venv venv
 source venv/bin/activate
@@ -110,7 +112,7 @@ uvicorn app:app --host 0.0.0.0 --port 7000
 
 ### Option 3: Manual install — Windows (PowerShell)
 ```powershell
-git clone <your-odysseus-repo-url>
+git clone https://github.com/pewdiepie-archdaemon/odysseus
 cd odysseus
 python -m venv venv
 venv\Scripts\Activate.ps1
