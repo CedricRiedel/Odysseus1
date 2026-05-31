@@ -28,10 +28,10 @@ DIRS = [
 
 
 def create_dirs():
+    """Create necessary directories if they don't exist."""
     for d in DIRS:
         os.makedirs(d, exist_ok=True)
         print(f"  [ok] {os.path.relpath(d, BASE_DIR)}/")
-
 
 def init_database():
     """Create all SQLAlchemy tables."""
@@ -65,11 +65,11 @@ def create_default_admin():
                 }
             }
         }
-        with open(auth_path, "w") as f:
+        with open(auth_path, "w", encoding="utf-8") as f:
             json.dump(auth_data, f, indent=2)
-        print(f"  [ok] Initial admin user created ({username})")
-        print(f"        Temporary password: {password}")
-        print(f"        ** Change it after first login. Set ODYSSEUS_ADMIN_PASSWORD to choose your own. **")
+        print(f"[ok] Initial admin user created ({username})")
+        print(f"Temporary password: {password}")
+        print("** Change it after first login. Set ODYSSEUS_ADMIN_PASSWORD to choose your own. **")
     except ImportError:
         print("  [warn] bcrypt not installed — skipping admin user creation")
         print("         Run: pip install bcrypt")
@@ -83,7 +83,6 @@ def create_env():
         print("  [skip] .env already exists")
         return
     if os.path.exists(example_path):
-        import shutil
         shutil.copy2(example_path, env_path)
         print("  [ok] .env created from .env.example")
         print("        ** Edit .env with your LLM host and API keys **")
@@ -100,23 +99,24 @@ def check_deps():
         except ImportError:
             missing.append(mod)
     if missing:
-        print(f"\n  [warn] Missing packages: {', '.join(missing)}")
-        print(f"         Run: pip install -r requirements.txt")
+        print(f"\n[warn] Missing packages: {', '.join(missing)}")
+        print("Run: pip install -r requirements.txt")
     else:
         print("  [ok] All core dependencies installed")
 
     if os.name != "nt" and shutil.which("tmux") is None:
-        print("\n  [warn] tmux not found")
-        print("         Cookbook uses tmux for background downloads and model serves.")
-        print("         Install it with your OS package manager, for example:")
-        print("           sudo apt install tmux")
-        print("           sudo pacman -S tmux")
-        print("           sudo dnf install tmux")
+        print("\n[warn] tmux not found")
+        print("Cookbook uses tmux for background downloads and model serves.")
+        print("Install it with your OS package manager, for example:")
+        print("sudo apt install tmux")
+        print("sudo pacman -S tmux")
+        print("sudo dnf install tmux")
     elif os.name != "nt":
         print("  [ok] tmux installed")
 
 
 def main():
+    """Run the setup steps."""
     print("\n=== Odysseus Setup ===\n")
 
     print("1. Creating directories...")
@@ -142,10 +142,10 @@ def main():
         print(f"  [warn] Admin creation failed: {e}")
 
     print("\n=== Setup complete ===")
-    print(f"\nStart the server with:")
-    print(f"  uvicorn app:app --host 0.0.0.0 --port 7000")
-    print(f"\nThen open http://localhost:7000")
-    print(f"Login with the admin username and temporary password printed above.\n")
+    print("\nStart the server with:")
+    print("uvicorn app:app --host 0.0.0.0 --port 7000")
+    print("\nThen open http://localhost:7000")
+    print("Login with the admin username and temporary password printed above.\n")
 
 
 if __name__ == "__main__":
